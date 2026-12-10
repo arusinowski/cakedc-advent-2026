@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Test\TestCase\Event\Listener;
 
 use App\Application;
+use App\Event\Listener\DrawNotificationListener;
 use App\Event\Listener\GiftReservedListener;
 use App\Event\Listener\WorkshopLogListener;
 use Cake\AttributeResolver\AttributeResolver;
@@ -128,7 +129,7 @@ class AttributeListenersTest extends TestCase
         $this->assertSame([WorkshopLogListener::class, GiftReservedListener::class], $order);
     }
 
-    public function testTheResolverFindsThreeSubscriptions(): void
+    public function testTheResolverFindsEverySubscription(): void
     {
         $subscriptions = AttributeResolver::collection('listeners')
             ->withAttribute(EventListener::class)
@@ -141,6 +142,7 @@ class AttributeListenersTest extends TestCase
         );
         sort($found);
         $this->assertSame([
+            DrawNotificationListener::class . ' Exchange.drawn',
             GiftReservedListener::class . ' Gift.reserved',
             WorkshopLogListener::class . ' Gift.released',
             WorkshopLogListener::class . ' Gift.reserved',

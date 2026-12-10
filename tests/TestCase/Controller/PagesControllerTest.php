@@ -59,6 +59,7 @@ class PagesControllerTest extends TestCase
         $this->assertResponseContains('href="/wishlists"');
         $this->assertResponseContains('href="/api/gifts.json"');
         $this->assertResponseContains('href="/backend/exchanges"');
+        $this->assertResponseContains('href="/santa/ideas"');
         $this->assertSame('/', Router::url(['_name' => 'home']));
         $this->assertSame('/pages/home', Router::url(['_name' => 'pages', 'home']));
         $routes = Router::getRouteCollection()->named();

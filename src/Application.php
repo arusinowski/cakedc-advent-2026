@@ -16,6 +16,9 @@ declare(strict_types=1);
  */
 namespace App;
 
+use App\Event\ExchangeAuditListener;
+use App\Middleware\MaintenanceWindowMiddleware;
+use App\ServiceProvider\SantaServiceProvider;
 use Cake\Container\ContainerInterface;
 use Cake\Core\Configure;
 use Cake\Datasource\FactoryLocator;
@@ -28,6 +31,7 @@ use Cake\Http\Middleware\CsrfProtectionMiddleware;
 use Cake\Http\Middleware\HostHeaderMiddleware;
 use Cake\Http\Middleware\RateLimitMiddleware;
 use Cake\Http\MiddlewareQueue;
+use Cake\ORM\Locator\TableContainer;
 use Cake\ORM\Locator\TableLocator;
 use Cake\Routing\Middleware\AssetMiddleware;
 use Cake\Routing\Middleware\RoutingMiddleware;
@@ -48,14 +52,16 @@ class Application extends BaseApplication
      */
     public function bootstrap(): void
     {
-        // Call parent to load bootstrap from files.
-        parent::bootstrap();
-
-        // By default, does not allow fallback classes.
+        // By default, does not allow fallback classes. This comes before
+        // parent::bootstrap(), which builds the event listeners: a listener
+        // that receives a table must get it from this locator.
         FactoryLocator::add(
             'Table',
             (new TableLocator())->allowFallbackClass(false),
         );
+
+        // Call parent to load bootstrap from files.
+        parent::bootstrap();
     }
 
     /**
@@ -121,6 +127,10 @@ class Application extends BaseApplication
             'window' => 60,
         ]));
 
+        // A class name instead of an object: the container creates the middleware
+        // when a route needs it, and injects its constructor arguments.
+        $routes->registerMiddleware('workshop-open', MaintenanceWindowMiddleware::class);
+
         $routes->connectAttributes();
     }
 
@@ -133,8 +143,25 @@ class Application extends BaseApplication
      */
     public function services(ContainerInterface $container): void
     {
-        // Allow your Tables to be dependency injected
-        //$container->delegate(new \Cake\ORM\Locator\TableContainer());
+        // Tables come from the table locator. Auto-wiring answers for every class
+        // that exists, so the TableContainer has to come before it.
+        $container->disableAutoWiring()
+            ->delegate(new TableContainer())
+            ->enableAutoWiring();
+
+        // Auto-wiring builds every other concrete class, so none is listed here.
+        // The provider says which classes stand behind the interfaces.
+        $container->addServiceProvider(new SantaServiceProvider());
+    }
+
+    /**
+     * Listeners that implement EventListenerInterface. The container creates them.
+     *
+     * @return list<class-string<\Cake\Event\EventListenerInterface>>
+     */
+    public function eventListeners(): array
+    {
+        return [ExchangeAuditListener::class];
     }
 
     /**

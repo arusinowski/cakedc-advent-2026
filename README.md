@@ -3,6 +3,9 @@
 The example application for the CakeDC Advent 2026 series "CakePHP 6 in Santa's Workshop".
 Elves keep wishlists, reserve gifts for each other and plan a Secret Santa exchange.
 
+It is a teaching example and has no login: anyone who can reach it can reserve a gift or start a draw, and a draw
+is not stored. Do not deploy it as it is.
+
 CakePHP 6.0 is not released yet. This application runs on the `6.x` development branch
 of `cakephp/cakephp`, locked at commit `35d9e85` (2026-12-10). APIs can still change before the release.
 
@@ -12,7 +15,7 @@ of `cakephp/cakephp`, locked at commit `35d9e85` (2026-12-10). APIs can still ch
 |---|---|---|
 | 1 | Routes and Events Where Your Code Lives | Attribute routing, the Attribute Resolver, `#[EventListener]` |
 | 2 | Typed Entities and Expressive Queries | Typed entity properties, property hooks, `$patchable`, predicate functions, UUID v7, opt-in behavior methods |
-| 3 | Dependency Injection That Wires Itself | Coming soon |
+| 3 | Dependency Injection That Wires Itself | Auto-wiring, injection points, injected tables, testing with `mockService()` |
 
 ## Requirements
 
@@ -31,6 +34,9 @@ ddev launch /wishlists
 
 `composer install` applies one patch to `cakephp/migrations` (see `patches/`). The plugin's `6.x` branch still
 calls `ConsoleIo::err()`, which CakePHP 6 removed.
+
+The gift ideas on `/santa/ideas` come from `public/gift-ideas.json`, which plays the external service. To use another
+one, set the environment variable `GIFT_IDEAS_URL` to an address that returns JSON of the same shape.
 
 ## Where to look
 
@@ -51,6 +57,15 @@ calls `ConsoleIo::err()`, which CakePHP 6 removed.
 | A behavior whose method the table opts in to | `src/Model/Behavior/SluggableBehavior.php`, `src/Model/Table/WishlistsTable.php` |
 | The rules of typed entities, as tests | `tests/TestCase/Model/Entity/GiftTest.php` |
 | Generated SQL and predicate errors, as tests | `tests/TestCase/Model/Table/GiftsTableTest.php` |
+| Services with constructor injection | `src/Service/` |
+| Interface bindings | `src/ServiceProvider/SantaServiceProvider.php` |
+| Services as controller action arguments | `src/Controller/SantaController.php` |
+| Command with constructor injection, parameterless `execute()` | `src/Command/SantaDrawCommand.php` |
+| Component with an injected service | `src/Controller/Component/BudgetComponent.php` |
+| Middleware created by the container | `src/Middleware/MaintenanceWindowMiddleware.php` |
+| Listeners with injected services | `src/Event/Listener/DrawNotificationListener.php`, `src/Event/ExchangeAuditListener.php` |
+| Tables injected from the table locator | `src/Application.php`, `services()` |
+| Test doubles | `tests/Support/` |
 
 ## Useful commands
 
@@ -59,6 +74,7 @@ ddev exec bin/cake routes
 ddev exec bin/cake attributes list
 ddev exec bin/cake attributes list --config listeners
 curl -s 'https://cakedc-advent-2026.ddev.site/api/gifts.json?q=red&max_cents=3000&available=1'
+ddev exec bin/cake santa draw --names
 ddev exec vendor/bin/phpunit
 ddev exec vendor/bin/phpcs
 ```
