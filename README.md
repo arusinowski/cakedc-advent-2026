@@ -11,7 +11,7 @@ of `cakephp/cakephp`, locked at commit `35d9e85` (2026-12-10). APIs can still ch
 | Part | Article | Topics |
 |---|---|---|
 | 1 | Routes and Events Where Your Code Lives | Attribute routing, the Attribute Resolver, `#[EventListener]` |
-| 2 | Typed Entities and Expressive Queries | Coming soon |
+| 2 | Typed Entities and Expressive Queries | Typed entity properties, property hooks, `$patchable`, predicate functions, UUID v7, opt-in behavior methods |
 | 3 | Dependency Injection That Wires Itself | Coming soon |
 
 ## Requirements
@@ -44,6 +44,13 @@ calls `ConsoleIo::err()`, which CakePHP 6 removed.
 | Connecting attribute routes and listeners | `src/Application.php` |
 | Listeners that subscribe with attributes | `src/Event/Listener/` |
 | Resolver configuration | `config/app.php`, key `AttributeResolver` |
+| Typed properties, a `set` hook, computed properties | `src/Model/Entity/Gift.php` |
+| Finders written with predicate functions | `src/Model/Table/GiftsTable.php` |
+| Filters that stack finders | `src/Controller/Api/GiftsController.php`, `index()` |
+| `patch()` for request data, `set()` for application data | `src/Controller/WishlistsController.php`, `addGift()` |
+| A behavior whose method the table opts in to | `src/Model/Behavior/SluggableBehavior.php`, `src/Model/Table/WishlistsTable.php` |
+| The rules of typed entities, as tests | `tests/TestCase/Model/Entity/GiftTest.php` |
+| Generated SQL and predicate errors, as tests | `tests/TestCase/Model/Table/GiftsTableTest.php` |
 
 ## Useful commands
 
@@ -51,6 +58,7 @@ calls `ConsoleIo::err()`, which CakePHP 6 removed.
 ddev exec bin/cake routes
 ddev exec bin/cake attributes list
 ddev exec bin/cake attributes list --config listeners
+curl -s 'https://cakedc-advent-2026.ddev.site/api/gifts.json?q=red&max_cents=3000&available=1'
 ddev exec vendor/bin/phpunit
 ddev exec vendor/bin/phpcs
 ```

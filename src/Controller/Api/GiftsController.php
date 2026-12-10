@@ -18,14 +18,29 @@ class GiftsController extends ApiController
     /**
      * GET /api/gifts
      *
+     * Optional filters: `q` (text in the title or notes), `max_cents` (highest
+     * price) and `available=1` (not reserved). Each one adds a custom finder.
+     *
      * @return void
      */
     public function index(): void
     {
-        $gifts = $this->fetchTable('Gifts')
+        $query = $this->fetchTable('Gifts')
             ->find()
-            ->orderBy(['Gifts.id' => 'ASC'])
-            ->all();
+            ->orderBy(['Gifts.id' => 'ASC']);
+
+        $term = $this->request->getQuery('q');
+        if (is_string($term) && trim($term) !== '') {
+            $query->find('search', term: trim($term));
+        }
+        $max = $this->request->getQuery('max_cents');
+        if (is_numeric($max)) {
+            $query->find('withinBudget', max: (int)$max);
+        }
+        if ($this->request->getQuery('available')) {
+            $query->find('available');
+        }
+        $gifts = $query->all();
 
         $this->set(compact('gifts'));
         $this->viewBuilder()->setOption('serialize', ['gifts']);

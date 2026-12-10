@@ -18,6 +18,14 @@ class GiftsControllerTest extends TestCase
      */
     protected array $fixtures = ['app.Users', 'app.Wishlists', 'app.Gifts'];
 
+    public function testAnArrayAsSearchTermIsIgnored(): void
+    {
+        $this->get('/api/gifts.json?q[]=red');
+
+        $this->assertResponseOk();
+        $this->assertCount(2, $this->viewVariable('gifts'));
+    }
+
     public function testIndex(): void
     {
         $this->get('/api/gifts.json');
@@ -26,6 +34,39 @@ class GiftsControllerTest extends TestCase
         $this->assertContentType('application/json');
         $data = json_decode((string)$this->response->getBody(), true);
         $this->assertSame(['Wool socks', 'Sleigh bell'], array_column($data['gifts'], 'title'));
+    }
+
+    public function testIndexFiltersWithTheFinders(): void
+    {
+        $this->get('/api/gifts.json?q=size');
+        $this->assertSame(['Wool socks'], array_column($this->json()['gifts'], 'title'));
+
+        $this->get('/api/gifts.json?max_cents=2000');
+        $this->assertSame(['Wool socks'], array_column($this->json()['gifts'], 'title'));
+
+        $this->get('/api/gifts.json?available=1&max_cents=3000');
+        $this->assertSame(['Wool socks'], array_column($this->json()['gifts'], 'title'));
+
+        $this->get('/api/gifts.json?q=bell&available=1');
+        $this->assertSame([], $this->json()['gifts']);
+    }
+
+    public function testJsonIncludesTheComputedProperties(): void
+    {
+        $this->get('/api/gifts/2.json');
+
+        $gift = $this->json()['gift'];
+        $this->assertSame(2500, $gift['price_cents']);
+        $this->assertSame('25.00', $gift['price_label']);
+        $this->assertTrue($gift['is_reserved']);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function json(): array
+    {
+        return json_decode((string)$this->response->getBody(), true);
     }
 
     public function testIndexWithoutExtensionIsJsonToo(): void
