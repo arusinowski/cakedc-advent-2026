@@ -1,0 +1,17 @@
+{
+    "_hash": "01dd9287c83b79e7e95684beee51d8357195b0a03151594415975d37f3776127",
+    "patches": {
+        "cakephp/migrations": [
+            {
+                "package": "cakephp/migrations",
+                "description": "Replace ConsoleIo::err(), removed in CakePHP 6, with error()/warning()",
+                "url": "patches/cakephp-migrations-consoleio-error.patch",
+                "sha256": "bf49d532592c19bc8758558d95cc9821b0ecfa56dd5cae2523e0366b678d828d",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            }
+        ]
+    }
+}

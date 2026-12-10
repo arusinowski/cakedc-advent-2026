@@ -1,0 +1,214 @@
+diff --git a/src/Command/BakeSimpleMigrationCommand.php b/src/Command/BakeSimpleMigrationCommand.php
+index faf154a..f2cc8b8 100644
+--- a/src/Command/BakeSimpleMigrationCommand.php
++++ b/src/Command/BakeSimpleMigrationCommand.php
+@@ -117,13 +117,13 @@ abstract class BakeSimpleMigrationCommand extends SimpleBakeCommand
+     public function execute(): ?int
+     {
+         if (!Plugin::isLoaded('Bake')) {
+-            $this->io->err('Bake plugin is not loaded. Please load it first to generate a migration.');
++            $this->io->error('Bake plugin is not loaded. Please load it first to generate a migration.');
+             $this->abort();
+         }
+         $this->extractCommonProperties($this->args);
+         $name = $this->args->getArgumentAt(0);
+         if (!$name) {
+-            $this->io->err('You must provide a name to bake a ' . $this->name());
++            $this->io->error('You must provide a name to bake a ' . $this->name());
+             $this->abort();
+         }
+         $name = $this->getNameWithoutPrefix($name);
+@@ -161,7 +161,7 @@ abstract class BakeSimpleMigrationCommand extends SimpleBakeCommand
+                 if (unlink($migration)) {
+                     $this->io->success(sprintf('Deleted `%s`', $migration));
+                 } else {
+-                    $this->io->err(sprintf('An error occurred while deleting `%s`', $migration));
++                    $this->io->error(sprintf('An error occurred while deleting `%s`', $migration));
+                 }
+             }
+         }
+diff --git a/src/Command/DumpCommand.php b/src/Command/DumpCommand.php
+index e81e54e..e028019 100644
+--- a/src/Command/DumpCommand.php
++++ b/src/Command/DumpCommand.php
+@@ -146,7 +146,7 @@ class DumpCommand extends Command
+ 
+             return self::CODE_SUCCESS;
+         }
+-        $this->io->err(sprintf('<error>An error occurred while writing dump file `%s`</error>', $filePath));
++        $this->io->error(sprintf('An error occurred while writing dump file `%s`', $filePath));
+ 
+         return self::CODE_ERROR;
+     }
+diff --git a/src/Command/EntryCommand.php b/src/Command/EntryCommand.php
+index eda8848..39a6ba9 100644
+--- a/src/Command/EntryCommand.php
++++ b/src/Command/EntryCommand.php
+@@ -75,7 +75,7 @@ class EntryCommand extends Command implements CommandCollectionAwareInterface
+                 $parser->argumentNames(),
+             );
+         } catch (ConsoleException $e) {
+-            $this->io->err('Error: ' . $e->getMessage());
++            $this->io->error('Error: ' . $e->getMessage());
+ 
+             return static::CODE_ERROR;
+         }
+@@ -107,14 +107,14 @@ class EntryCommand extends Command implements CommandCollectionAwareInterface
+     {
+         if ($this->args->hasArgumentAt(0)) {
+             $name = $this->args->getArgumentAt(0);
+-            $this->io->err(
+-                sprintf('<error>Could not find migrations command named `%s`.', $name)
+-                . ' Run `migrations --help` to get a list of commands.</error>',
++            $this->io->error(
++                sprintf('Could not find migrations command named `%s`.', $name)
++                . ' Run `migrations --help` to get a list of commands.',
+             );
+ 
+             return static::CODE_ERROR;
+         }
+-        $this->io->err('<warning>No command provided. Run `migrations --help` to get a list of commands.</warning>');
++        $this->io->warning('No command provided. Run `migrations --help` to get a list of commands.');
+ 
+         return static::CODE_ERROR;
+     }
+diff --git a/src/Command/MarkMigratedCommand.php b/src/Command/MarkMigratedCommand.php
+index 3dbbe5c..8eadf85 100644
+--- a/src/Command/MarkMigratedCommand.php
++++ b/src/Command/MarkMigratedCommand.php
+@@ -124,8 +124,8 @@ class MarkMigratedCommand extends Command
+         $config = $manager->getConfig();
+         $path = $config->getMigrationPath();
+         if ($this->invalidOnlyOrExclude()) {
+-            $this->io->err(
+-                '<error>You should use `--exclude` OR `--only` (not both) along with a `--target` !</error>',
++            $this->io->error(
++                'You should use `--exclude` OR `--only` (not both) along with a `--target` !',
+             );
+ 
+             return self::CODE_ERROR;
+@@ -133,7 +133,7 @@ class MarkMigratedCommand extends Command
+         try {
+             $versions = $manager->getVersionsToMark($this->args);
+         } catch (InvalidArgumentException $e) {
+-            $this->io->err(sprintf('<error>%s</error>', $e->getMessage()));
++            $this->io->error($e->getMessage());
+ 
+             return self::CODE_ERROR;
+         }
+diff --git a/src/Command/MigrateCommand.php b/src/Command/MigrateCommand.php
+index 259e6b1..67479d0 100644
+--- a/src/Command/MigrateCommand.php
++++ b/src/Command/MigrateCommand.php
+@@ -162,7 +162,7 @@ class MigrateCommand extends Command
+             }
+             $end = microtime(true);
+         } catch (Throwable $e) {
+-            $this->io->err('<error>' . $e->getMessage() . '</error>');
++            $this->io->error($e->getMessage());
+             $this->io->verbose($e->getTraceAsString());
+ 
+             return self::CODE_ERROR;
+diff --git a/src/Command/ResetCommand.php b/src/Command/ResetCommand.php
+index 95c65ad..44e709b 100644
+--- a/src/Command/ResetCommand.php
++++ b/src/Command/ResetCommand.php
+@@ -239,7 +239,7 @@ class ResetCommand extends Command
+             $manager->migrate(null, false);
+             $end = microtime(true);
+         } catch (Throwable $e) {
+-            $this->io->err('<error>' . $e->getMessage() . '</error>');
++            $this->io->error($e->getMessage());
+             $this->io->verbose($e->getTraceAsString());
+ 
+             return self::CODE_ERROR;
+diff --git a/src/Command/RollbackCommand.php b/src/Command/RollbackCommand.php
+index fac81bf..bffc7e2 100644
+--- a/src/Command/RollbackCommand.php
++++ b/src/Command/RollbackCommand.php
+@@ -176,7 +176,7 @@ class RollbackCommand extends Command
+             }
+             $end = microtime(true);
+         } catch (Throwable $e) {
+-            $this->io->err('<error>' . $e->getMessage() . '</error>');
++            $this->io->error($e->getMessage());
+             $this->io->verbose($e->getTraceAsString());
+ 
+             return self::CODE_ERROR;
+diff --git a/src/Command/SeedCommand.php b/src/Command/SeedCommand.php
+index b907c64..30370f4 100644
+--- a/src/Command/SeedCommand.php
++++ b/src/Command/SeedCommand.php
+@@ -171,7 +171,7 @@ class SeedCommand extends Command
+             try {
+                 $availableSeeds = $manager->getSeeds();
+             } catch (Throwable $e) {
+-                $this->io->err('<error>Failed to load seeds: ' . $e->getMessage() . '</error>');
++                $this->io->error('Failed to load seeds: ' . $e->getMessage());
+                 $this->io->verbose($e->getTraceAsString());
+ 
+                 return static::CODE_ERROR;
+diff --git a/src/Command/SeedsEntryCommand.php b/src/Command/SeedsEntryCommand.php
+index 5059d40..6aa8b81 100644
+--- a/src/Command/SeedsEntryCommand.php
++++ b/src/Command/SeedsEntryCommand.php
+@@ -75,7 +75,7 @@ class SeedsEntryCommand extends Command implements CommandCollectionAwareInterfa
+                 $parser->argumentNames(),
+             );
+         } catch (ConsoleException $e) {
+-            $this->io->err('Error: ' . $e->getMessage());
++            $this->io->error('Error: ' . $e->getMessage());
+ 
+             return static::CODE_ERROR;
+         }
+@@ -107,14 +107,14 @@ class SeedsEntryCommand extends Command implements CommandCollectionAwareInterfa
+     {
+         if ($this->args->hasArgumentAt(0)) {
+             $name = $this->args->getArgumentAt(0);
+-            $this->io->err(
+-                sprintf('<error>Could not find seeds command named `%s`.', $name)
+-                . ' Run `seeds --help` to get a list of commands.</error>',
++            $this->io->error(
++                sprintf('Could not find seeds command named `%s`.', $name)
++                . ' Run `seeds --help` to get a list of commands.',
+             );
+ 
+             return static::CODE_ERROR;
+         }
+-        $this->io->err('<warning>No command provided. Run `seeds --help` to get a list of commands.</warning>');
++        $this->io->warning('No command provided. Run `seeds --help` to get a list of commands.');
+ 
+         return static::CODE_ERROR;
+     }
+diff --git a/src/Command/StatusCommand.php b/src/Command/StatusCommand.php
+index cdff414..55f019d 100644
+--- a/src/Command/StatusCommand.php
++++ b/src/Command/StatusCommand.php
+@@ -120,12 +120,12 @@ class StatusCommand extends Command
+         $all = (bool)$this->args->getOption('all');
+         if ($all) {
+             if ($this->args->getOption('plugin')) {
+-                $this->io->err('<error>The --all option cannot be combined with --plugin.</error>');
++                $this->io->error('The --all option cannot be combined with --plugin.');
+ 
+                 return Command::CODE_ERROR;
+             }
+             if ($clean) {
+-                $this->io->err('<error>The --all option cannot be combined with --cleanup.</error>');
++                $this->io->error('The --all option cannot be combined with --cleanup.');
+ 
+                 return Command::CODE_ERROR;
+             }
+@@ -364,9 +364,9 @@ class StatusCommand extends Command
+             $this->io->helper('table')->output($rows);
+         } else {
+             $msg = 'There are no available migrations. Try creating one using the <info>create</info> command.';
+-            $this->io->err('');
+-            $this->io->err($msg);
+-            $this->io->err('');
++            $this->io->warning('');
++            $this->io->warning($msg);
++            $this->io->warning('');
+         }
+     }
+ }
