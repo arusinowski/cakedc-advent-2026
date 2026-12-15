@@ -49,9 +49,11 @@ class AttributeRoutesTest extends TestCase
             'GET /api/gifts/{id}',
             'GET /backend/exchanges',
             'GET /pages/*',
+            'GET /santa/ideas',
             'GET /wishlists',
             'GET /wishlists/{id}',
             'POST /gifts/{id}/reservation',
+            'POST /santa/draw',
             'POST /wishlists/{id}/gifts',
         ], $routes);
     }

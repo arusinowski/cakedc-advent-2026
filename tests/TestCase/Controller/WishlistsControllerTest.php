@@ -104,6 +104,24 @@ class WishlistsControllerTest extends TestCase
         $this->assertNull($gift->reserved_by);
     }
 
+    public function testAddGiftIgnoresFieldsThatAreNotPatchable(): void
+    {
+        $this->enableCsrfToken();
+        $this->post('/wishlists/1/gifts', [
+            'title' => 'Candy cane',
+            'url' => 'example.com/candy',
+            'price_cents' => '300',
+            'wishlist_id' => 99,
+            'reserved_by' => 2,
+        ]);
+
+        $gift = $this->getTableLocator()->get('Gifts')->find()->where(['title' => 'Candy cane'])->firstOrFail();
+        $this->assertSame(1, $gift->wishlist_id, 'The wishlist comes from the URL.');
+        $this->assertNull($gift->reserved_by);
+        $this->assertSame(300, $gift->price_cents);
+        $this->assertSame('https://example.com/candy', $gift->url, 'The set hook added the scheme.');
+    }
+
     public function testAddGiftRejectsInvalidData(): void
     {
         $this->enableCsrfToken();

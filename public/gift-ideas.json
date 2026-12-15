@@ -1,0 +1,27 @@
+[
+    {
+        "title": "Candy cane",
+        "price_cents": 300,
+        "url": "https://example.com/candy-cane"
+    },
+    {
+        "title": "Gingerbread kit",
+        "price_cents": 1290,
+        "url": "https://example.com/gingerbread-kit"
+    },
+    {
+        "title": "Wooden sleigh",
+        "price_cents": 1850,
+        "url": "https://example.com/wooden-sleigh"
+    },
+    {
+        "title": "Reindeer mug",
+        "price_cents": 2500,
+        "url": "https://example.com/reindeer-mug"
+    },
+    {
+        "title": "Rocking horse",
+        "price_cents": 8900,
+        "url": "https://example.com/rocking-horse"
+    }
+]

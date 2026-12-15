@@ -43,6 +43,8 @@ class WishlistsTable extends Table
         $this->setPrimaryKey('id');
 
         $this->addBehavior('Timestamp');
+        // Behavior methods are not proxied by default in CakePHP 6. This opts in to $this->slugify().
+        $this->addBehavior('Sluggable', ['implementedMethods' => true]);
 
         $this->belongsTo('Users', [
             'foreignKey' => 'user_id',

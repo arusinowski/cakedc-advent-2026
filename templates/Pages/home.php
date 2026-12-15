@@ -25,6 +25,10 @@ $this->assign('title', __('Home'));
             <?= $this->Html->link(__('Gift exchanges'), ['_name' => 'admin:exchanges:index']) ?>:
             <?= __('the back office list.') ?>
         </li>
+        <li>
+            <?= $this->Html->link(__('Gift ideas'), ['_name' => 'santa:ideas']) ?>:
+            <?= __('ideas from the gift service, within the Secret Santa budget.') ?>
+        </li>
     </ul>
     <p>
         <?= __('Every route on this page comes from an attribute on a controller.') ?>

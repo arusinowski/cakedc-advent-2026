@@ -77,10 +77,10 @@ class WishlistsController extends AppController
         $wishlist = $this->fetchTable('Wishlists')->get($id);
         $gifts = $this->fetchTable('Gifts');
 
-        $gift = $gifts->newEntity(
-            ['wishlist_id' => $wishlist->id] + $this->request->getData(),
-            ['fields' => ['wishlist_id', 'title', 'url', 'price_cents']],
-        );
+        // Request data can set only the fields in Gift::$patchable.
+        // The wishlist comes from the URL, so the application sets it with set().
+        $gift = $gifts->newEntity($this->request->getData());
+        $gift->set('wishlist_id', $wishlist->id);
         if ($gifts->save($gift)) {
             $this->Flash->success(__('{0} is on the wishlist.', $gift->title));
         } else {

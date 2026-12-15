@@ -3,10 +3,16 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
+use App\Model\Entity\Exchange;
 use App\Model\Entity\Gift;
+use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
+
+use function Cake\Database\Expression\between;
+use function Cake\Database\Expression\isNull;
+use function Cake\Database\Expression\like;
 
 /**
  * Gifts Model
@@ -77,7 +83,70 @@ class GiftsTable extends Table
         $validator
             ->nonNegativeInteger('price_cents');
 
+        $validator
+            ->scalar('notes')
+            ->maxLength('notes', 1000)
+            ->allowEmptyString('notes');
+
         return $validator;
+    }
+
+    /**
+     * Gifts that nobody has reserved yet.
+     *
+     * @param \Cake\ORM\Query\SelectQuery<\App\Model\Entity\Gift> $query The query to change.
+     * @return \Cake\ORM\Query\SelectQuery<\App\Model\Entity\Gift>
+     */
+    public function findAvailable(SelectQuery $query): SelectQuery
+    {
+        return $query->where(['Gifts.reserved_by' => isNull()]);
+    }
+
+    /**
+     * Gifts with a price inside a range, both ends included.
+     *
+     * @param \Cake\ORM\Query\SelectQuery<\App\Model\Entity\Gift> $query The query to change.
+     * @param int $max The highest price, in cents.
+     * @param int $min The lowest price, in cents.
+     * @return \Cake\ORM\Query\SelectQuery<\App\Model\Entity\Gift>
+     */
+    public function findWithinBudget(SelectQuery $query, int $max, int $min = 0): SelectQuery
+    {
+        return $query->where(['Gifts.price_cents' => between($min, $max)]);
+    }
+
+    /**
+     * Gifts whose title or notes contain a term.
+     *
+     * The predicate is an immutable value, so one instance serves both fields.
+     *
+     * @param \Cake\ORM\Query\SelectQuery<\App\Model\Entity\Gift> $query The query to change.
+     * @param string $term The text to look for.
+     * @return \Cake\ORM\Query\SelectQuery<\App\Model\Entity\Gift>
+     */
+    public function findSearch(SelectQuery $query, string $term): SelectQuery
+    {
+        $contains = like('%' . $term . '%');
+
+        return $query->where(['OR' => [
+            'Gifts.title' => $contains,
+            'Gifts.notes' => $contains,
+        ]]);
+    }
+
+    /**
+     * Gifts that a Secret Santa can still buy for an exchange: not reserved,
+     * and not above the budget of the exchange.
+     *
+     * @param \Cake\ORM\Query\SelectQuery<\App\Model\Entity\Gift> $query The query to change.
+     * @param \App\Model\Entity\Exchange $exchange The exchange that sets the budget.
+     * @return \Cake\ORM\Query\SelectQuery<\App\Model\Entity\Gift>
+     */
+    public function findForExchange(SelectQuery $query, Exchange $exchange): SelectQuery
+    {
+        return $query
+            ->find('available')
+            ->find('withinBudget', max: $exchange->budget_cents);
     }
 
     /**

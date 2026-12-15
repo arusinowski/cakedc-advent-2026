@@ -165,6 +165,21 @@ return [
      *
      * See https://book.cakephp.org/6.x/core-libraries/attribute-resolver.html
      */
+    /*
+     * Settings of the Secret Santa module. Services receive them as
+     * constructor arguments through the #[Configure] attribute.
+     *
+     * - budgetCents - The highest price of a gift, in cents.
+     * - ideasUrl - The external service that returns gift ideas as JSON. The
+     *   default is public/gift-ideas.json, served by the web server of DDEV.
+     * - closedDays - Days (`m-d`) on which the Secret Santa pages are closed.
+     */
+    'Santa' => [
+        'budgetCents' => 2500,
+        'ideasUrl' => env('GIFT_IDEAS_URL', 'http://localhost/gift-ideas.json'),
+        'closedDays' => ['12-24', '12-25', '12-26'],
+    ],
+
     'AttributeResolver' => [
         'default' => [
             'paths' => ['Controller/*Controller.php', 'Controller/**/*Controller.php'],

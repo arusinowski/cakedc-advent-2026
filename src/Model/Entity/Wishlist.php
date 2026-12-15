@@ -12,6 +12,7 @@ use Cake\ORM\Entity;
  * @property int $id
  * @property int $user_id
  * @property string $title
+ * @property string|null $slug
  * @property \Cake\I18n\DateTime $created
  * @property \Cake\I18n\DateTime $modified
  * @property \App\Model\Entity\User $user
@@ -29,17 +30,13 @@ class Wishlist extends Entity
      * @var array<string, bool>
      */
     protected array $patchable = [
-        'user_id' => true,
         'title' => true,
-        'created' => true,
-        'modified' => true,
-        'user' => true,
-        'gifts' => true,
     ];
 
     public protected(set) int $id;
     public protected(set) int $user_id;
     public protected(set) string $title;
+    public protected(set) ?string $slug;
     public protected(set) DateTime $created;
     public protected(set) DateTime $modified;
     public protected(set) ?User $user;
